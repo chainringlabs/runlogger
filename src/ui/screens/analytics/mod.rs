@@ -24,7 +24,7 @@ pub fn render(f: &mut Frame, area: Rect, state: &AnalyticsState) {
         .direction(Direction::Vertical)
         .margin(1)
         .constraints([
-            Constraint::Length(6), // Streaks
+            Constraint::Length(7), // Streaks
             Constraint::Length(8), // Stats
             Constraint::Min(0),    // Last 14 Days beside Mileage by Month
         ])

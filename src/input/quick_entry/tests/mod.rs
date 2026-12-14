@@ -2,8 +2,7 @@
 
 use super::*;
 
-use crate::input::handle_key_event;
-use crate::test_support::{ch, insert_raw, key, memory_db};
+use crate::test_support::{ch, insert_raw, key, memory_db, press, type_text};
 use jiff::{
     civil::{date, time, Date, DateTime},
     ZonedDateTime,
@@ -11,18 +10,6 @@ use jiff::{
 
 mod form;
 mod submit;
-
-fn press(app: &mut App, conn: &Connection, keys: &[KeyEvent]) {
-    for k in keys {
-        handle_key_event(app, *k, conn);
-    }
-}
-
-fn type_text(app: &mut App, conn: &Connection, text: &str) {
-    for c in text.chars() {
-        handle_key_event(app, ch(c), conn);
-    }
-}
 
 /// Asserts `date`/`time` are strictly `YYYY-MM-DD`/`HH:MM:SS` and within a few
 /// seconds of the local clock (tolerant of midnight and second boundaries).

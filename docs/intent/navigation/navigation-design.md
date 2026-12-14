@@ -39,7 +39,7 @@ Key-release events are dropped before routing (`NAV-019`): crossterm reports rel
 
 ## Key Routing
 
-`handle_key_event` applies these rules in order. It and the screen handlers it dispatches to live in `src/input.rs`; `src/main.rs` keeps only startup, the terminal and the event loop.
+`handle_key_event` applies these rules in order. It lives in `src/input/mod.rs` and the screen handlers it dispatches to beside it (`src/input/quick_entry.rs`, `src/input/run_list.rs`); `src/main.rs` keeps only startup, the terminal and the event loop.
 
 | # | Condition | Effect |
 |---|---|---|
@@ -51,7 +51,7 @@ Key-release events are dropped before routing (`NAV-019`): crossterm reports rel
 | 6 | `1` / `2` / `3` / `h` or `?` (`handle_direct_keys`) | Switch to Quick Entry / Run List (with load) / Analytics (with load) / Help. |
 | 7 | On Run List | Hand the key to Run List (`RL-006`, `RL-008`, `RL-009`). |
 
-Esc→`h` / Esc→`?` makes Help reachable from every screen, including Quick Entry (`NAV-018`). `handle_key_event` delegates each rule group to a small function — quit keys, the Esc command, direct screen keys — to stay within the 50-line function limit.
+Esc→`h` / Esc→`?` makes Help reachable from every screen, including Quick Entry (`NAV-018`). `handle_key_event` delegates each rule group to a small function — quit keys, the Esc command, direct screen keys — so the routing order in the table above reads at a glance in one short function.
 
 Every screen change goes through `App::switch_to_screen`. When the target is Run List or Analytics and Quick Entry is in edit mode, it resets the Quick Entry form, cancelling the edit (`QE-023`) — whether the switch starts on Quick Entry or on Help. Switching to Help or to Quick Entry (Run List's `e`), and any switch while not editing, leave the form alone.
 
@@ -74,7 +74,7 @@ Key handling never ends the app because of storage: `handle_key_event` returns n
 
 While the key after Esc is awaited, the footer turns into that menu, so the user can see that the next key is a command and what it can do; the next key restores the normal footer.
 
-- **Help screen** (`src/ui/screens/help.rs`) — static reference in sections: Navigation (Esc commands work everywhere; direct `1`–`3`, `h`, `?`, `q` everywhere except Quick Entry, where keys type text), Quick Entry (fields, save, clear, Time refreshing after a save, no future runs, leaving mid-edit cancels the edit), Run List (select, edit, delete without confirmation), Your Goal (a mile a day, runs on one day add up, today counts once its mile is logged), and Data Location — the full path of the database actually in use, which `main` stores on `App` as `db_location` after opening it (`NAV-015`).
+- **Help screen** (`src/ui/screens/help.rs`) — static reference in sections: Navigation (Esc commands work everywhere; direct `1`–`3`, `h`, `?`, `q` everywhere except Quick Entry, where keys type text), Quick Entry (fields, save, clear, Time refreshing after a save, no future runs, leaving mid-edit cancels the edit), Run List (select, edit, delete without confirmation), Your Goal (a mile a day, runs on one day add up, today counts once its mile is logged; the weekly streak counts Monday–Sunday weeks with runs on 3 or more days), and Data Location — the full path of the database actually in use, which `main` stores on `App` as `db_location` after opening it (`NAV-015`).
 - **Theme** (`src/ui/theme.rs`) — every style the UI uses, named by role rather than color: chrome (`active_tab`, `inactive_tab`, `footer_hint`, `esc_menu`, `screen_title`, `help_title`, `heading`, `panel_heading`, `muted`, `error_style`, `success_style`), the Quick Entry form (`focused_input_style`, `unfocused_input_style`, `focused_border`, `unfocused_border`), Run List (`table_header`, `selected_row`, `navigate_key`, `edit_key`, `delete_key`, `switch_key`), and Analytics figures and goal status (`stat_style`, `goal_met_style`, `goal_partial_style`, `goal_not_met_style`, `goal_close_style`, `reminder_style`, `volume_high`, `volume_mid`, `volume_low`). Screens never name a color, so a palette change is made once, in `theme.rs`.
 
 ## Decisions & Alternatives
@@ -95,7 +95,7 @@ While the key after Esc is awaited, the footer turns into that menu, so the user
 | Failure policy | Screen-level errors are shown on that screen; only quit commands and terminal failures end the app | Exit on any error | A storage problem must not cost the user the rest of the app. |
 | Header keys on Quick Entry | Show the Esc form (`[Esc 1]` …) on Quick Entry, the direct form elsewhere | Same labels everywhere; treat the header as a screen map only | The header is read as key hints; on Quick Entry the direct keys type text, so only the Esc form is true there. |
 | Footer length | Compact hints that fit an 80-column terminal; the Help screen explains in full | Descriptive hints that clip below ~105 columns | A clipped hint is a hidden hint; the footer is a reminder, Help is the reference. |
-| Where key handling lives | `src/input.rs`, separate from lifecycle in `src/main.rs` | Keep everything in `main.rs`; a library crate with `tests/` | Key routing and screen actions can be unit-tested against an in-memory database without a terminal, and each file stays within the 300-line limit. |
+| Where key handling lives | `src/input/`, separate from lifecycle in `src/main.rs` | Keep everything in `main.rs`; a library crate with `tests/` | Key routing and screen actions can be unit-tested against an in-memory database without a terminal. |
 
 ## Open Questions & Future Decisions
 

@@ -201,3 +201,40 @@ fn saved_date_is_shown_in_iso_form() {
     );
     assert_eq!(app.quick_entry_state.date, "2026-10-01");
 }
+
+// @spec QE-016
+#[test]
+fn time_refreshes_to_now_after_a_new_run_is_saved() {
+    let conn = memory_db();
+    let mut app = App::new();
+    app.quick_entry_state.date = "2026-10-01".into();
+    app.quick_entry_state.time = "00:00:01".into();
+    type_text(&mut app, &conn, "2");
+    press(&mut app, &conn, &[key(KeyCode::Enter)]);
+
+    assert_eq!(db::queries::get_all_runs(&conn).unwrap().len(), 1);
+    assert_eq!(app.quick_entry_state.date, "2026-10-01");
+    let refreshed = jiff::civil::Time::strptime("%H:%M:%S", &app.quick_entry_state.time)
+        .unwrap_or_else(|_| panic!("not HH:MM:SS: {:?}", app.quick_entry_state.time));
+    let now = ZonedDateTime::now().time();
+    assert!(
+        now.duration_since(refreshed).as_secs().abs() <= 2,
+        "{refreshed} vs {now}"
+    );
+}
+
+// @spec QE-024, QE-014
+#[test]
+fn future_date_is_rejected_before_distance_and_nothing_is_saved() {
+    let conn = memory_db();
+    let mut app = App::new();
+    let tomorrow = ZonedDateTime::now().date().tomorrow().unwrap();
+    app.quick_entry_state.date = tomorrow.strftime("%Y-%m-%d").to_string();
+    press(&mut app, &conn, &[key(KeyCode::Enter)]);
+
+    assert_eq!(
+        app.quick_entry_state.error_message.as_deref(),
+        Some("Date cannot be in the future")
+    );
+    assert_eq!(db::queries::get_all_runs(&conn).unwrap().len(), 0);
+}

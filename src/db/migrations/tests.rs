@@ -1,4 +1,11 @@
+//! Tests for opening the database: schema creation, versioned migrations and
+//! the start-time repair.
+
 use super::*;
+use crate::db::queries::{get_all_runs, insert_run};
+use crate::models::run::Run;
+use crate::test_support::{block_writes, insert_raw, memory_db, raw_row, raw_time, scalar};
+use jiff::civil::{date, time};
 
 // @spec STORE-014
 #[test]
@@ -58,11 +65,19 @@ fn startup_creates_runs_table_and_indexes() {
 #[test]
 fn startup_on_existing_database_leaves_run_data_unchanged() {
     let conn = memory_db();
-    let id = insert_run(&conn, &run_on((2026, 9, 3), (6, 30, 0), 4.25, Some("easy"))).unwrap();
+    let run = Run::new(
+        date(2026, 9, 3),
+        time(6, 30, 0, 0),
+        4.25,
+        Some("easy".into()),
+    )
+    .unwrap();
+    let id = insert_run(&conn, &run).unwrap();
     let before = raw_row(&conn, id);
     init_database(&conn).unwrap();
     assert_eq!(raw_row(&conn, id), before);
-    assert_eq!(history_ids(&conn), vec![id]);
+    let ids: Vec<Option<i64>> = get_all_runs(&conn).unwrap().iter().map(|r| r.id).collect();
+    assert_eq!(ids, vec![Some(id)]);
 }
 
 fn user_version(conn: &rusqlite::Connection) -> i64 {

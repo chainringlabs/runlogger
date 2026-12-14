@@ -22,6 +22,11 @@ pub struct Analytics {
     pub monthly_breakdown: Vec<MonthlyData>,
     /// Whether today's runs already meet the daily goal.
     pub today_goal_met: bool,
+    /// Consecutive qualifying Monday–Sunday weeks, as of the current week.
+    pub current_weekly_streak: u32,
+    pub longest_weekly_streak: u32,
+    /// Distinct dates with a run in the current week, through today.
+    pub week_run_days: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -59,6 +64,9 @@ impl Analytics {
             average_distance_this_year: 0.0,
             monthly_breakdown: Vec::new(),
             today_goal_met: false,
+            current_weekly_streak: 0,
+            longest_weekly_streak: 0,
+            week_run_days: 0,
         }
     }
 }

@@ -254,3 +254,69 @@ fn quick_entry_does_not_type_esc_or_the_key_after_it() {
     assert_eq!(qe(&app).distance, "12");
     assert_eq!(app.screen, Screen::QuickEntry);
 }
+
+// @spec NAV-018
+#[test]
+fn esc_then_h_or_question_mark_opens_help_from_any_screen() {
+    let conn = memory_db();
+    for help_key in ['h', '?'] {
+        for start in [Screen::QuickEntry, Screen::RunList, Screen::Analytics] {
+            let mut app = App::new();
+            app.switch_to_screen(start);
+            press(&mut app, &conn, &[key(KeyCode::Esc), ch(help_key)]);
+            assert_eq!(app.screen, Screen::Help, "Esc {help_key} from {start:?}");
+        }
+    }
+}
+
+fn with_kind(code: KeyCode, kind: crossterm::event::KeyEventKind) -> KeyEvent {
+    KeyEvent::new_with_kind(code, crossterm::event::KeyModifiers::NONE, kind)
+}
+
+// @spec NAV-019
+#[test]
+fn key_releases_are_ignored_on_every_screen() {
+    use crossterm::event::KeyEventKind::Release;
+    let conn = memory_db();
+    for screen in ALL_SCREENS {
+        let mut app = app_on(screen);
+        let before = qe(&app).distance.clone();
+        press(
+            &mut app,
+            &conn,
+            &[
+                with_kind(KeyCode::Char('q'), Release),
+                with_kind(KeyCode::Char('2'), Release),
+                with_kind(KeyCode::Esc, Release),
+            ],
+        );
+        assert!(!app.should_quit, "release of q quit on {screen:?}");
+        assert_eq!(app.screen, screen, "release switched screens on {screen:?}");
+        assert!(
+            !app.waiting_for_nav,
+            "release of Esc armed the prefix on {screen:?}"
+        );
+        assert_eq!(
+            qe(&app).distance,
+            before,
+            "release typed into the form on {screen:?}"
+        );
+    }
+}
+
+// @spec NAV-019
+#[test]
+fn key_repeats_still_act() {
+    use crossterm::event::KeyEventKind::Repeat;
+    let conn = memory_db();
+    let mut app = app_on(Screen::QuickEntry);
+    press(
+        &mut app,
+        &conn,
+        &[
+            with_kind(KeyCode::Char('5'), Repeat),
+            with_kind(KeyCode::Char('5'), Repeat),
+        ],
+    );
+    assert_eq!(qe(&app).distance, "55");
+}

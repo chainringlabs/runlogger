@@ -10,7 +10,7 @@ Run at least 1 mile every day! This app helps you track your progress toward tha
 
 - **Quick Entry**: Fast run logging with today's date and time pre-filled — type a distance and press Enter
 - **Run List**: Browse, edit, and delete your logged runs
-- **Analytics**: Current and longest streak, progress toward 365 goal days this year, period stats, a 14-day chart, and monthly mileage
+- **Analytics**: Current and longest streak, current and longest weekly streak, progress toward 365 goal days this year, period stats, a 14-day chart, and monthly mileage
 - **Streak Tracking**: Multiple runs on the same day count toward your 1-mile daily goal
 - **Escape-based Navigation**: Esc then a key reaches any screen from anywhere, even while typing
 
@@ -79,6 +79,8 @@ The header shows the key for each screen: on Quick Entry it shows the Esc form (
 
 - **Current Streak**: Consecutive days with 1+ mile. Today counts once its mile is logged; until then the streak counts through yesterday and shows *(run today to extend)*
 - **Longest Streak**: Your personal best streak
+- **Weekly Streak**: Back-to-back Monday–Sunday weeks with runs on at least 3 different days (any distance). This week counts once it reaches 3 days; until then the streak counts through last week and shows *(K of 3 days this week)*
+- **Longest Weekly Streak**: Your personal best weekly streak
 - **Year Goal**: Days remaining to 365 goal days this year, with completion percentage
 - **Totals**: Total runs, distance, and average per run
 - **Last 7 Days / Last 30 Days / This Year**: Runs and average distance for each window
@@ -113,6 +115,7 @@ If stored data can't be read, Run List or Analytics shows the error in red (nami
 - A day's total is judged at the precision shown on screen (hundredths of a mile): a day shown as "1.00 mi" always counts
 - The streak counts consecutive days where you've met the goal; an unfinished today never breaks it
 - Missing a whole day resets your current streak (your longest streak is preserved)
+- The weekly streak counts Monday–Sunday weeks with runs on 3 or more different days; several runs on one day count as one day, and a week that ends short of 3 days resets it
 - Runs dated in the future are ignored by every statistic
 
 ## Examples

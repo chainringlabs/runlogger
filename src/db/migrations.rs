@@ -60,3 +60,6 @@ fn repair_start_times(conn: &Connection) {
         [],
     );
 }
+
+#[cfg(test)]
+mod tests;
