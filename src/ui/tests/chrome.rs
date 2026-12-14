@@ -48,7 +48,7 @@ fn help_covers_navigation_quick_entry_run_list_goal_and_data_location() {
     app.db_location = Some("/scratch/runlogger/runs.db".into());
     app.switch_to_screen(Screen::Help);
     let help = buffer_text(&draw_app(&mut app, 100, 40));
-    let topics: [(&str, &[&str]); 5] = [
+    let topics: [(&str, &[&str]); 6] = [
         (
             "navigation keys",
             &[
@@ -88,6 +88,10 @@ fn help_covers_navigation_quick_entry_run_list_goal_and_data_location() {
                 "Run at least 1 mile every day; runs on the same day add up.",
                 "Your streak counts through yesterday until today's mile is logged.",
             ],
+        ),
+        (
+            "weekly streak rule",
+            &["Weekly streak: back-to-back Mon–Sun weeks with runs on 3+ days."],
         ),
         ("database location in use", &["/scratch/runlogger/runs.db"]),
     ];

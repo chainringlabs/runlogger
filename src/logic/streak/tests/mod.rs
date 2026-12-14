@@ -202,3 +202,5 @@ fn monthly_breakdown_is_the_twelve_newest_months_with_runs_newest_first() {
         ]
     );
 }
+
+mod weekly;

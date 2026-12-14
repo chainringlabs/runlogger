@@ -85,6 +85,7 @@ fn goal() -> Vec<Line<'static>> {
         [
             "  Run at least 1 mile every day; runs on the same day add up.",
             "  Your streak counts through yesterday until today's mile is logged.",
+            "  Weekly streak: back-to-back Mon–Sun weeks with runs on 3+ days.",
         ]
         .map(Line::from),
     );
