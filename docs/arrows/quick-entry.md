@@ -19,8 +19,8 @@ The run-logging form: prefilled fields, text capture, parsing and run rules, ins
 
 ### Tests
 - src/input/quick_entry/tests/form.rs (QE-001, QE-002, QE-003, QE-004, QE-007, QE-025)
-- src/input/quick_entry/tests/submit.rs (QE-008, QE-011, QE-015, QE-016, QE-019, QE-020, QE-022)
-- src/input/tests/edits.rs (QE-014, QE-016, QE-017, QE-023, QE-024)
+- src/input/quick_entry/tests/submit.rs (QE-008, QE-011, QE-014, QE-015, QE-016, QE-019, QE-020, QE-022, QE-024)
+- src/input/tests/edit_flow.rs (QE-017, QE-023)
 - src/input/tests/errors.rs (QE-018)
 - src/logic/validation.rs (QE-008, QE-009, QE-010, QE-011, QE-012, QE-024)
 - src/models/run.rs (QE-013)

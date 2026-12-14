@@ -1,24 +1,12 @@
 //! Tests for Run List key handling.
 
 use crate::app::{App, Screen};
-use crate::input::handle_key_event;
-use crate::test_support::{ch, insert_raw, key, memory_db};
-use crossterm::event::{KeyCode, KeyEvent};
+use crate::test_support::{ch, insert_raw, key, memory_db, press, selected_id};
+use crossterm::event::KeyCode;
 use rusqlite::Connection;
-
-fn press(app: &mut App, conn: &Connection, keys: &[KeyEvent]) {
-    for k in keys {
-        handle_key_event(app, *k, conn);
-    }
-}
 
 fn listed_ids(app: &App) -> Vec<Option<i64>> {
     app.run_list_state.runs.iter().map(|r| r.id).collect()
-}
-
-fn selected_id(app: &App) -> Option<i64> {
-    let state = &app.run_list_state;
-    state.runs.get(state.selected_index).and_then(|r| r.id)
 }
 
 fn stored_ids(conn: &Connection) -> Vec<i64> {
@@ -236,4 +224,53 @@ fn pressing_2_selects_newest_when_the_selected_run_is_gone() {
     press(&mut app, &conn, &[ch('2')]);
     let state = &app.run_list_state;
     assert_eq!(state.runs[state.selected_index].id, Some(newest));
+}
+
+/// Three runs on consecutive days, newest first.
+fn three_runs(conn: &Connection) -> [i64; 3] {
+    [
+        insert_raw(conn, "2026-10-03", "07:00:00", 3.0),
+        insert_raw(conn, "2026-10-02", "07:00:00", 2.0),
+        insert_raw(conn, "2026-10-01", "07:00:00", 1.0),
+    ]
+}
+
+// @spec RL-010
+#[test]
+fn delete_keeps_the_selection_at_the_same_row() {
+    let conn = memory_db();
+    let [_, middle, oldest] = three_runs(&conn);
+    let mut app = App::new();
+    press(
+        &mut app,
+        &conn,
+        &[key(KeyCode::Esc), ch('2'), key(KeyCode::Down)],
+    );
+    assert_eq!(selected_id(&app), Some(middle));
+    press(&mut app, &conn, &[ch('d')]);
+
+    assert_eq!(app.run_list_state.selected_index, 1);
+    assert_eq!(selected_id(&app), Some(oldest));
+}
+
+// @spec RL-010
+#[test]
+fn deleting_the_last_row_selects_the_new_last_row() {
+    let conn = memory_db();
+    let [_, middle, _] = three_runs(&conn);
+    let mut app = App::new();
+    press(
+        &mut app,
+        &conn,
+        &[
+            key(KeyCode::Esc),
+            ch('2'),
+            key(KeyCode::Down),
+            key(KeyCode::Down),
+            ch('d'),
+        ],
+    );
+
+    assert_eq!(app.run_list_state.selected_index, 1);
+    assert_eq!(selected_id(&app), Some(middle));
 }

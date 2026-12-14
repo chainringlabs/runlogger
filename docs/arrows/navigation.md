@@ -18,12 +18,12 @@ The application shell: startup/shutdown, terminal ownership, event loop, key rou
 - docs/intent/navigation/navigation-specs.md (20 specs)
 
 ### Tests
-- src/input/tests/edits.rs (NAV-018)
+- src/input/tests/edit_flow.rs (NAV-018)
 - src/input/tests/errors.rs (NAV-017)
-- src/input/tests/key_events.rs (NAV-019)
-- src/input/tests/routing.rs (NAV-005, NAV-006, NAV-007, NAV-008, NAV-009, NAV-010, NAV-011, NAV-012)
+- src/input/tests/routing.rs (NAV-005, NAV-006, NAV-007, NAV-008, NAV-009, NAV-010, NAV-011, NAV-012, NAV-018, NAV-019)
 - src/lifecycle/tests.rs (NAV-001, NAV-002, NAV-003, NAV-004)
-- src/ui/tests/chrome.rs (NAV-013, NAV-014, NAV-015, NAV-016, NAV-020)
+- src/ui/screens/help/tests.rs (NAV-015, NAV-016)
+- src/ui/tests.rs (NAV-013, NAV-014, NAV-016, NAV-020)
 
 ### Code
 - src/input/mod.rs (NAV-005, NAV-006, NAV-007, NAV-008, NAV-009, NAV-010, NAV-011, NAV-012, NAV-017, NAV-018, NAV-019)

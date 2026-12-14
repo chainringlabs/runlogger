@@ -99,3 +99,6 @@ fn data_location(db_location: Option<&str>) -> Vec<Line<'static>> {
         Line::from(format!("  {}", db_location.unwrap_or("(not opened)"))),
     ]
 }
+
+#[cfg(test)]
+mod tests;

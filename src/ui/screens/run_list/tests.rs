@@ -1,10 +1,10 @@
 //! Tests for Run List screen rendering.
 
 use super::render;
-use crate::app::RunListState;
+use crate::app::{App, RunListState, Screen};
 use crate::models::run::Run;
-use crate::test_support::{buffer_text, locate};
-use jiff::civil;
+use crate::test_support::{assert_bold_red, buffer_text, draw_app, locate};
+use jiff::{civil, ToSpan};
 use ratatui::{
     backend::TestBackend,
     buffer::Buffer,
@@ -193,4 +193,62 @@ fn long_error_wraps_and_is_shown_in_full() {
     state.error_message = Some(message);
     let screen = buffer_text(&draw(&mut state));
     assert!(screen.contains("END-OF-MESSAGE"), "{screen}");
+}
+
+/// `n` runs on consecutive days from 2026-01-01, ids 1 to `n`.
+fn many_runs(n: i64) -> Vec<Run> {
+    let first = civil::date(2026, 1, 1);
+    (0..n)
+        .map(|i| {
+            let date = first + i.days();
+            let time = civil::time(7, 0, 0, 0);
+            let mut run = Run::new(date, time, 1.0, None).unwrap();
+            run.id = Some(i + 1);
+            run
+        })
+        .collect()
+}
+
+// @spec RL-012, RL-004
+#[test]
+fn run_list_load_error_shows_in_bold_red_without_empty_history_message() {
+    let mut app = App::new();
+    app.switch_to_screen(Screen::RunList);
+    app.run_list_state.error_message = Some("Could not load runs: boom".into());
+    let buf = draw_app(&mut app, 100, 50);
+
+    assert_bold_red(&buf, "Could not load runs: boom");
+    assert!(!buffer_text(&buf).contains("No runs logged yet"));
+}
+
+// @spec RL-004
+#[test]
+fn run_list_empty_history_message_shows_after_successful_load() {
+    let mut app = App::new();
+    app.switch_to_screen(Screen::RunList);
+    assert!(buffer_text(&draw_app(&mut app, 100, 50)).contains("No runs logged yet"));
+}
+
+// @spec RL-007
+#[test]
+fn run_list_scrolls_to_keep_the_selection_visible() {
+    let mut app = App::new();
+    app.switch_to_screen(Screen::RunList);
+    app.run_list_state.runs = many_runs(40);
+    let date_of = |app: &App, i: usize| {
+        app.run_list_state.runs[i]
+            .date
+            .strftime("%Y-%m-%d")
+            .to_string()
+    };
+
+    for i in [35, 39, 20, 0] {
+        app.run_list_state.selected_index = i;
+        let expected = date_of(&app, i);
+        let screen = buffer_text(&draw_app(&mut app, 100, 50));
+        assert!(
+            screen.contains(&expected),
+            "selected run {i} ({expected}) not visible:\n{screen}"
+        );
+    }
 }

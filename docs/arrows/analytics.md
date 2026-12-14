@@ -22,8 +22,10 @@ The daily-goal measures (current/longest streak, year goal), the weekly streaks 
 - src/input/tests/refresh.rs (AN-008)
 - src/logic/streak/tests/mod.rs (AN-001, AN-002, AN-003, AN-004, AN-005, AN-006, AN-007, AN-011, AN-013, AN-015)
 - src/logic/streak/tests/weekly.rs (AN-013, AN-015, AN-017, AN-018, AN-019)
-- src/ui/screens/analytics/tests.rs (AN-008, AN-009, AN-010, AN-012)
-- src/ui/tests/analytics.rs (AN-001, AN-011, AN-012, AN-013, AN-014, AN-016, AN-020, AN-021)
+- src/ui/screens/analytics/tests/history.rs (AN-001, AN-011, AN-012)
+- src/ui/screens/analytics/tests/mod.rs (AN-011, AN-012, AN-013, AN-014)
+- src/ui/screens/analytics/tests/stats.rs (AN-010)
+- src/ui/screens/analytics/tests/streaks.rs (AN-009, AN-013, AN-016, AN-020, AN-021)
 
 ### Code
 - src/input/mod.rs (AN-008, AN-014)

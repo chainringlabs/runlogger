@@ -84,7 +84,7 @@ The screen (`src/ui/screens/analytics/`, 1-cell margin) stacks three rows: Strea
 
 Day lines: date `MM/DD`, the day's total to two decimals — formatted from the same whole-hundredths integer that `goal_met` compares, so the shown value and the goal status cannot disagree — and a bar of 10 `█` per mile (max 50), computed from the rounded total so a day shown as "1.00 mi" gets exactly 10. When the panel is too short for all fourteen day lines, the oldest days are dropped so today is always on screen. Color follows the rounded total: goal-met bold green, above 0.00 yellow, otherwise red (`AN-011`). Month lines: the total is formatted from whole tenths of a mile and colored on that same value — bold green at 50.0 or more, yellow at 25.0 or more — so a month shown as "50.0 mi" is always green (`AN-012`). While the current week has fewer than 3 run days, the weekly streak line ends with "(K of 3 days this week)" in yellow, whatever the streak, so the user can see what this week still needs (`AN-021`). With no runs, both bottom panels show "No data to display" (`AN-013`).
 
-The module is split by panel so each file stays within the project's 300-line limit: `mod.rs` (layout and error panel), `streaks.rs`, `stats.rs`, and `history.rs` (the 14-day chart and monthly breakdown).
+The module is split by panel, since each panel renders independently from the same `Analytics` value: `mod.rs` (layout and error panel), `streaks.rs`, `stats.rs`, and `history.rs` (the 14-day chart and monthly breakdown).
 
 ## Decisions & Alternatives
 
