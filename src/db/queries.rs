@@ -55,7 +55,7 @@ fn write_error(e: rusqlite::Error, run: &Run, context: &'static str) -> anyhow::
     let duplicate = matches!(
         &e,
         rusqlite::Error::SqliteFailure(f, _)
-            if f.extended_code == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE
+            if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE
     );
     if duplicate {
         anyhow::Error::new(StorageError::DuplicateStart {
